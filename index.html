@@ -420,7 +420,7 @@ function showDetail(p, scroll = true) {
 
       ${p.wiki ? `
       <div class="block">
-        <h4>دەربارەی ئەم بۆنە</h4>
+        <h4>دەربارە: <span class="ltr">${esc(p.wiki.title)}</span></h4>
         <p id="wikiText" dir="auto">${esc(p.wiki.text)}</p>
         <div class="row" style="margin-top:8px; flex-wrap:wrap">
           <button class="ghost" id="trBtn">وەرگێڕان بۆ کوردی</button>
