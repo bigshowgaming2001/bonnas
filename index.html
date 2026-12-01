@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <title>بۆنناس</title>
 <style>
   :root {
@@ -188,11 +188,11 @@
 </main>
 
 <footer>
+  <span id="ver"></span><br>
   بۆنناس هیچ زانیارییەکی ئامادەی نییە: هەموو شتێک لەکاتی گەڕاندا لە ئینتەرنێتەوە دێت.<br>
   سەرچاوەکان: Open Beauty Facts، ویکیپیدیا، و لینکی ڕاستەوخۆ بۆ فراگرانتیکا و سایتە فەرمییەکان.
 </footer>
 
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
 "use strict";
 
@@ -235,6 +235,15 @@ const GS1 = [
 ];
 
 const OBF = "https://world.openbeautyfacts.org";
+const APP_VERSION = "2.2";
+const QR_SRCS = ["https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js", "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"];
+async function ensureQr() {
+  if (typeof Html5Qrcode !== "undefined") return;
+  for (const src of QR_SRCS) {
+    try { await loadScript(src); if (typeof Html5Qrcode !== "undefined") return; } catch (e) {}
+  }
+  throw new Error("qr library");
+}
 const $ = (id) => document.getElementById(id);
 let mode = "name";
 let current = null;      // ئەو بۆنەی ئێستا پیشان دەدرێت
@@ -581,7 +590,8 @@ const BC_FORMATS = () => [
 
 $("scanBtn").onclick = async () => {
   if (scanner) { stopScanner(); return; }
-  if (typeof Html5Qrcode === "undefined") { alertBox("ئامرازی خوێندنەوەی بارکۆد بار نەبوو. ئینتەرنێتەکەت بپشکنە."); return; }
+  $("scanBtn").textContent = "ئامادە دەکرێت...";
+  try { await ensureQr(); } catch (e) { $("scanBtn").textContent = "📷 خوێندنەوەی بارکۆد بە کامێرا"; alertBox("ئامرازی خوێندنەوەی بارکۆد بار نەبوو. ئینتەرنێتەکەت بپشکنە، یان ژمارەکە بە دەست بنووسە."); return; }
   $("scanner").classList.remove("hidden");
   $("scanBtn").textContent = "وەستاندنی کامێرا";
   try {
@@ -619,7 +629,9 @@ $("imgInput").onchange = async (e) => {
   $("results").innerHTML = "";
 
   // ١. سەرەتا بارکۆد لە وێنەکەدا بدۆزەرەوە
-  if (typeof Html5Qrcode !== "undefined") {
+  let qrReady = false;
+  try { await ensureQr(); qrReady = true; } catch (e) {}
+  if (qrReady) {
     showStatus("بارکۆد لە وێنەکەدا دەگەڕێم...");
     try {
       const reader = new Html5Qrcode("scanFileBox", { formatsToSupport: BC_FORMATS(), verbose: false });
@@ -677,9 +689,12 @@ $("country").innerHTML = COUNTRIES.map(c => `<option value="${c.code}">${esc(c.n
 try { const saved = localStorage.getItem("bonnas_country"); if (saved) $("country").value = saved; } catch (e) {}
 $("country").addEventListener("change", () => { try { localStorage.setItem("bonnas_country", $("country").value); } catch (e) {} });
 renderRecent();
+$("ver").textContent = "وەشان " + APP_VERSION;
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloaded) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
 }
 </script>
 </body>
