@@ -468,16 +468,28 @@ function showDetail(p, scroll = true) {
       </div>
     </div>`;
 
+  // وەسفەکە خۆکارانە بە کوردی پیشان بدە؛ دوگمەکە نێوان کوردی و ئینگلیزی دەگۆڕێت
   const tr = $("trBtn");
-  if (tr) tr.onclick = async () => {
-    tr.disabled = true; tr.textContent = "وەردەگێڕدرێت...";
-    try {
-      $("wikiText").textContent = await translateToKurdish(p.wiki.text);
-      tr.textContent = "وەرگێڕدرا ✓";
-    } catch (e) {
-      tr.textContent = "وەرگێڕان ئێستا بەردەست نییە";
-    }
-  };
+  if (tr) {
+    let showingKu = false;
+    const toKu = async () => {
+      tr.disabled = true; tr.textContent = "وەردەگێڕدرێت...";
+      try {
+        if (!p.wiki.ku) p.wiki.ku = await translateToKurdish(p.wiki.text);
+        if (current !== p) return;
+        $("wikiText").textContent = p.wiki.ku;
+        showingKu = true; tr.textContent = "دەقی ئینگلیزی";
+      } catch (e) {
+        tr.textContent = "وەرگێڕان ئێستا بەردەست نییە";
+      }
+      tr.disabled = false;
+    };
+    tr.onclick = () => {
+      if (showingKu) { $("wikiText").textContent = p.wiki.text; showingKu = false; tr.textContent = "وەرگێڕان بۆ کوردی"; }
+      else toKu();
+    };
+    toKu();
+  }
 
   if (c.code === "IQ") setupRate();
   if (scroll) $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
