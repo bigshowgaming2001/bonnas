@@ -1,6 +1,6 @@
 // بۆنناس - service worker
 // تەنها فایلەکانی خودی ئەپ هەڵدەگرێت؛ گەڕانی ئینتەرنێت هەمیشە ڕاستەوخۆ دەبێت.
-const CACHE = "bonnas-v5";
+const CACHE = "bonnas-v6";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -23,9 +23,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // API و سایتەکانی تر: ڕاستەوخۆ
 
-  // یەکەم جار تۆڕ، ئەگەر ئینتەرنێت نەبوو کاش
+  // یەکەم جار تۆڕ (هەمیشە وەشانی نوێ دەپشکنێت)، ئەگەر ئینتەرنێت نەبوو کاش
   event.respondWith(
-    fetch(req)
+    fetch(new Request(req.url, { cache: "no-cache", credentials: "same-origin" }))
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(req, copy));
