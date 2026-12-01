@@ -1,4 +1,6 @@
-const CACHE = "bonnas-v1";
+// بۆنناس - service worker
+// تەنها فایلەکانی خودی ئەپ هەڵدەگرێت؛ گەڕانی ئینتەرنێت هەمیشە ڕاستەوخۆ دەبێت.
+const CACHE = "bonnas-v2";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -16,17 +18,19 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // API و سایتەکانی تر: ڕاستەوخۆ
+
+  // یەکەم جار تۆڕ، ئەگەر ئینتەرنێت نەبوو کاش
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const network = fetch(event.request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(event.request, copy));
-          return res;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })
+    fetch(req)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy));
+        return res;
+      })
+      .catch(() => caches.match(req).then((r) => r || caches.match("./index.html")))
   );
 });

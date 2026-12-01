@@ -4,278 +4,671 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#14110e">
-<meta name="description" content="بۆنناس: ناوی بۆن بنووسە و نرخ و نۆتەکان ببینە">
+<meta name="description" content="بۆنناس: ناوی بۆن بنووسە، وێنە یان بارکۆد بنێرە، و زانیاری ڕاستەوخۆ لە ئینتەرنێت ببینە">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
 <title>بۆنناس</title>
 <style>
   :root {
-    --bg: #14110e;
-    --card: #1f1a15;
-    --line: #3a3027;
-    --gold: #c9a45c;
-    --gold-soft: #e8d3a0;
-    --text: #f3ece2;
-    --muted: #a79c8e;
-    --warn: #d9895b;
+    --bg: #110e0b;
+    --bg2: #17130f;
+    --card: #1e1914;
+    --card2: #251f18;
+    --line: #362c22;
+    --gold: #d4af6a;
+    --gold-soft: #ecd9ab;
+    --text: #f5eee4;
+    --muted: #a89a89;
+    --ok: #7fbf8e;
+    --warn: #e0a26c;
+    --radius: 18px;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
   body {
-    margin: 0;
-    font-family: Tahoma, "Segoe UI", Arial, sans-serif;
-    background: var(--bg);
+    font-family: "Vazirmatn", Tahoma, "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(1200px 500px at 50% -200px, #2a2118 0%, var(--bg) 60%) fixed;
     color: var(--text);
     line-height: 1.8;
-    padding-bottom: 40px;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 32px) env(safe-area-inset-left);
+    min-height: 100vh;
   }
-  header { text-align: center; padding: 28px 16px 12px; border-bottom: 1px solid var(--line); }
-  header h1 { margin: 0; color: var(--gold); font-size: 26px; letter-spacing: 1px; }
-  header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-  main { max-width: 720px; margin: 0 auto; padding: 16px; }
-  .search-box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
-  .search-row { display: flex; gap: 8px; }
-  input[type="text"], select {
-    flex: 1; background: var(--bg); color: var(--text); border: 1px solid var(--line);
-    border-radius: 12px; padding: 12px 14px; font-size: 16px; font-family: inherit;
+  header { text-align: center; padding: 30px 16px 10px; }
+  .logo { font-size: 34px; font-weight: 800; color: var(--gold); letter-spacing: 1px; }
+  .logo span { display: inline-block; transform: translateY(-2px); margin-left: 6px; }
+  .tag { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+  main { max-width: 760px; margin: 0 auto; padding: 12px 16px; }
+
+  .card {
+    background: linear-gradient(180deg, var(--card) 0%, var(--bg2) 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
   }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bg); padding: 5px; border-radius: 14px; margin-bottom: 14px; }
+  .tab {
+    background: transparent; color: var(--muted); border: 0; border-radius: 10px;
+    padding: 10px 6px; font: inherit; font-size: 15px; cursor: pointer;
+  }
+  .tab.active { background: var(--gold); color: #1b150f; font-weight: 600; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  input[type="search"], input[type="text"], input[type="number"], select {
+    flex: 1; min-width: 0;
+    background: var(--bg); color: var(--text);
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 13px 14px; font: inherit; font-size: 16px; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--gold); }
   button, .btn {
-    background: var(--gold); color: #1a1510; border: none; border-radius: 12px;
-    padding: 12px 16px; font-size: 15px; font-family: inherit; cursor: pointer;
-    text-decoration: none; display: inline-block;
+    background: var(--gold); color: #1b150f; border: 0; border-radius: 14px;
+    padding: 13px 18px; font: inherit; font-size: 15px; font-weight: 600;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    white-space: nowrap;
   }
-  button.ghost, .btn.ghost { background: transparent; color: var(--gold); border: 1px solid var(--gold); }
-  .modes { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .modes button { flex: 1; min-width: 100px; }
-  .modes button.active { background: var(--gold-soft); }
-  .hint { color: var(--muted); font-size: 13px; margin-top: 8px; }
-  .section-title { color: var(--gold-soft); margin: 24px 0 8px; font-size: 18px; }
-  .results { display: grid; gap: 10px; }
-  .item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .ghost { background: transparent; color: var(--gold); border: 1px solid var(--gold); }
+  .wide { width: 100%; margin-top: 10px; }
+  .hidden { display: none !important; }
+  .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .drop {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    border: 2px dashed var(--line); border-radius: 16px; padding: 26px 12px; text-align: center;
+    color: var(--gold-soft); cursor: pointer;
+  }
+  .drop .big { font-size: 34px; line-height: 1; }
+  .preview { max-width: 160px; max-height: 160px; border-radius: 12px; display: block; margin: 12px auto 0; border: 1px solid var(--line); }
+  #scanner { margin-top: 10px; border-radius: 14px; overflow: hidden; }
+  .country { margin-top: 12px; }
+  .country label { color: var(--muted); font-size: 14px; }
+
+  .recent { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .recent button { background: var(--card2); color: var(--gold-soft); border: 1px solid var(--line); padding: 4px 12px; font-size: 13px; font-weight: 400; border-radius: 999px; }
+
+  .status { margin: 16px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--card2); border: 1px solid var(--line); color: var(--gold-soft); display: flex; gap: 10px; align-items: center; }
+  .spin { width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--gold); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .section-title { color: var(--gold-soft); margin: 22px 4px 10px; font-size: 17px; font-weight: 600; }
+  .list { display: grid; gap: 10px; }
+  .item {
+    display: flex; gap: 12px; align-items: center; text-align: right;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px; cursor: pointer; width: 100%;
+    color: var(--text); font-weight: 400;
+  }
   .item:hover { border-color: var(--gold); }
-  .item h3 { margin: 0; font-size: 17px; color: var(--text); }
-  .item p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-  .detail { background: var(--card); border: 1px solid var(--gold); border-radius: 18px; padding: 20px; margin-top: 16px; }
-  .detail h2 { margin: 0; color: var(--gold); font-size: 22px; }
-  .detail .brand { color: var(--muted); font-size: 14px; }
-  .notes { display: grid; gap: 10px; margin: 14px 0; }
-  .note-group { background: var(--bg); border-radius: 12px; padding: 10px 12px; }
-  .note-group strong { color: var(--gold-soft); font-size: 14px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-  .chip { background: #2a2219; border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; font-size: 13px; }
-  .price-box { background: var(--bg); border-radius: 12px; padding: 12px; margin-top: 12px; }
-  .price-big { font-size: 22px; color: var(--gold-soft); font-weight: bold; }
-  .sub { color: var(--muted); font-size: 13px; }
-  .authentic { margin-top: 14px; border-right: 3px solid var(--warn); padding: 8px 12px; background: var(--bg); border-radius: 8px; font-size: 14px; }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-  .empty { color: var(--muted); text-align: center; padding: 24px; }
-  .preview-img { max-width: 120px; border-radius: 10px; margin-top: 8px; border: 1px solid var(--line); }
+  .thumb { width: 56px; height: 56px; border-radius: 12px; background: var(--bg) center/cover no-repeat; flex: none; display: flex; align-items: center; justify-content: center; color: var(--line); font-size: 24px; }
+  .item h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .item p { margin: 0; color: var(--muted); font-size: 13px; }
+
+  .detail { margin-top: 16px; }
+  .detail-head { display: flex; gap: 14px; align-items: center; }
+  .detail-head .thumb { width: 84px; height: 84px; }
+  .detail h2 { margin: 0; color: var(--gold); font-size: 22px; line-height: 1.4; }
+  .brand { color: var(--muted); font-size: 14px; }
+  .block { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+  .block h4 { margin: 0 0 6px; color: var(--gold-soft); font-size: 15px; }
+  .block p { margin: 0; font-size: 14px; }
+  .links { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  .links a {
+    background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px; text-decoration: none; font-size: 14px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .links a:hover { border-color: var(--gold); }
+  .links a b { color: var(--gold-soft); font-weight: 600; }
+  .links a small { color: var(--muted); font-size: 12px; }
+  .checklist { margin: 0; padding: 0 18px 0 0; font-size: 14px; }
+  .checklist li { margin: 4px 0; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; background: var(--card2); border: 1px solid var(--line); }
+  .badge.ok { color: var(--ok); border-color: #3e5a45; }
+  .badge.warn { color: var(--warn); border-color: #6b4c31; }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .empty { color: var(--muted); text-align: center; padding: 18px; }
+  .rate-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  .rate-row input { max-width: 140px; }
   footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 30px; padding: 0 16px; }
+  @media (max-width: 420px) { .links { grid-template-columns: 1fr; } .logo { font-size: 30px; } }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>بۆنناس</h1>
-  <p>ناوی بۆن بنووسە، یان وێنە، یان ژمارەی بارکۆد</p>
+  <div class="logo"><span>❖</span>بۆنناس</div>
+  <p class="tag">هەموو بۆنەکانی جیهان، ڕاستەوخۆ لە ئینتەرنێتەوە</p>
 </header>
 
 <main>
-  <div class="search-box">
-    <div class="search-row">
-      <input type="text" id="query" placeholder="ناوی بۆن بنووسە، بۆ نموونە: ئەلف">
-      <button id="searchBtn">گەڕان</button>
+  <section class="card">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-mode="name">✍️ ناو</button>
+      <button class="tab" data-mode="image">📷 وێنە</button>
+      <button class="tab" data-mode="barcode">▥ بارکۆد</button>
     </div>
 
-    <div class="modes">
-      <button class="ghost active" id="mName">بە ناو</button>
-      <button class="ghost" id="mImage">بە وێنە</button>
-      <button class="ghost" id="mBarcode">بە بارکۆد</button>
+    <div id="pane-name">
+      <form id="nameForm" class="row">
+        <input id="q" type="search" dir="auto" autocomplete="off" placeholder="ناوی بۆن بنووسە، بۆ نموونە: Lattafa Asad">
+        <button type="submit">گەڕان</button>
+      </form>
+      <div id="recent" class="recent"></div>
     </div>
 
-    <div id="imageBox" style="display:none; margin-top:12px;">
-      <input type="file" id="imageInput" accept="image/*">
-      <div id="imagePreview"></div>
-      <p class="hint">ئەم بەشە هێشتا تەواو نەکراوە. بۆ ئێستا وێنەکە پیشان دەدرێت و دواتر دەناسرێتەوە.</p>
+    <div id="pane-image" class="hidden">
+      <label class="drop">
+        <input id="imgInput" type="file" accept="image/*" hidden>
+        <span class="big">📷</span>
+        <span>وێنەی بۆتڵ یان کارتۆنەکە بگرە یان هەڵبژێرە</span>
+      </label>
+      <img id="imgPreview" class="preview hidden" alt="وێنەی بۆن">
+      <p class="hint">ئەپ سەرەتا بارکۆدەکە دەخوێنێتەوە، ئەگەر نەبوو نووسینی سەر بۆتڵەکە دەخوێنێتەوە، پاشان لە ئینتەرنێت دەگەڕێت.</p>
     </div>
 
-    <div id="barcodeBox" style="display:none; margin-top:12px;">
-      <input type="text" id="barcodeInput" inputmode="numeric" placeholder="ژمارەی بارکۆد بنووسە">
-      <p class="hint">ژمارەی ژێر بارکۆدەکە بنووسە.</p>
+    <div id="pane-barcode" class="hidden">
+      <div class="row">
+        <input id="bc" type="text" inputmode="numeric" dir="ltr" placeholder="ژمارەی بارکۆد">
+        <button id="bcGo">گەڕان</button>
+      </div>
+      <button id="scanBtn" class="ghost wide">📷 خوێندنەوەی بارکۆد بە کامێرا</button>
+      <div id="scanner" class="hidden"></div>
     </div>
 
-    <div style="margin-top:12px;">
-      <select id="country">
-        <option value="IQ">عێراق</option>
-        <option value="DE">ئەڵمانیا</option>
-        <option value="FR">فەڕەنسا</option>
-        <option value="IT">ئیتاڵیا</option>
-        <option value="ES">ئیسپانیا</option>
-        <option value="GB">بەریتانیا</option>
-        <option value="OTHER">وڵاتانی تر</option>
-      </select>
+    <div class="row country">
+      <label for="country">وڵات</label>
+      <select id="country"></select>
     </div>
-  </div>
+  </section>
 
-  <div class="section-title">ئەنجامەکان</div>
-  <div class="results" id="results"></div>
-  <div id="detail"></div>
+  <div id="status" class="status hidden"><div class="spin"></div><span id="statusText"></span></div>
+  <section id="results"></section>
+  <div id="scanFileBox" class="hidden"></div>
 </main>
 
 <footer>
-  زانیاری نموونەیی یە. نرخەکان ئاماژەیین و بە ڕێژەی وڵات دەگۆڕدرێن.
+  بۆنناس هیچ زانیارییەکی ئامادەی نییە: هەموو شتێک لەکاتی گەڕاندا لە ئینتەرنێتەوە دێت.<br>
+  سەرچاوەکان: Open Beauty Facts، ویکیپیدیا، و لینکی ڕاستەوخۆ بۆ فراگرانتیکا و سایتە فەرمییەکان.
 </footer>
 
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
-// ===== داتای نموونەیی =====
-// دواتر بە زانیاری ڕاستەقینە دەگۆڕدرێت.
-const PERFUMES = [
-  {
-    name: "بۆنی نموونە ئەلف",
-    brand: "کۆمپانیای نموونە A",
-    aliases: ["alpha", "alif"],
-    barcode: "6000000000001",
-    notes: { top: ["لیمۆ", "بەرگامۆت"], heart: ["گوڵی سوور"], base: ["ڤانیلا", "میسک"] },
-    seasons: ["هاوین", "بەهار"],
-    prices: { IQ: [130, 180], DE: [120, 170], FR: [125, 175], IT: [115, 165], ES: [118, 168], GB: [125, 175], OTHER: [110, 160] }
-  },
-  {
-    name: "بۆنی نموونە بێتا",
-    brand: "کۆمپانیای نموونە B",
-    aliases: ["beta"],
-    barcode: "6000000000002",
-    notes: { top: ["هێل"], heart: ["عوود"], base: ["سەندەڵ", "مۆسک"] },
-    seasons: ["زستان", "پاییز"],
-    prices: { IQ: [150, 210], DE: [140, 200], FR: [145, 205], IT: [135, 195], ES: [138, 198], GB: [145, 205], OTHER: [130, 190] }
-  }
+"use strict";
+
+// ================= ڕێکخستنەکان =================
+const COUNTRIES = [
+  { code: "IQ", name: "عێراق", gl: "iq", hl: "ar" },
+  { code: "DE", name: "ئەڵمانیا", gl: "de", hl: "de" },
+  { code: "FR", name: "فەڕەنسا", gl: "fr", hl: "fr" },
+  { code: "IT", name: "ئیتاڵیا", gl: "it", hl: "it" },
+  { code: "ES", name: "ئیسپانیا", gl: "es", hl: "es" },
+  { code: "NL", name: "هۆڵەندا", gl: "nl", hl: "nl" },
+  { code: "BE", name: "بەلجیکا", gl: "be", hl: "fr" },
+  { code: "AT", name: "نەمسا", gl: "at", hl: "de" },
+  { code: "SE", name: "سوید", gl: "se", hl: "sv" },
+  { code: "GB", name: "بەریتانیا", gl: "gb", hl: "en" },
+  { code: "TR", name: "تورکیا", gl: "tr", hl: "tr" },
+  { code: "AE", name: "ئیمارات", gl: "ae", hl: "en" },
+  { code: "SA", name: "سعودیە", gl: "sa", hl: "ar" },
+  { code: "US", name: "ئەمریکا", gl: "us", hl: "en" }
 ];
 
-// ڕێژەی نموونەیی دینار. دواتر بە ڕێژەی ڕاستەقینە دەگۆڕدرێت.
-const IQD_PER_USD = 1310;
+// پێشگری بارکۆد (GS1) ← ئەو وڵاتەی بارکۆدەکەی تێدا تۆمار کراوە
+const GS1 = [
+  [0, 19, "ئەمریکا / کەنەدا"], [30, 39, "ئەمریکا"], [60, 139, "ئەمریکا / کەنەدا"],
+  [300, 379, "فەڕەنسا"], [380, 380, "بولگاریا"], [383, 383, "سلۆڤێنیا"], [385, 385, "کرواتیا"],
+  [400, 440, "ئەڵمانیا"], [450, 459, "ژاپۆن"], [460, 469, "ڕووسیا"], [471, 471, "تایوان"],
+  [489, 489, "هۆنگ کۆنگ"], [490, 499, "ژاپۆن"], [500, 509, "بەریتانیا"], [520, 521, "یۆنان"],
+  [528, 528, "لوبنان"], [529, 529, "قوبرس"], [539, 539, "ئێرلەندا"], [540, 549, "بەلجیکا / لوکسەمبۆرگ"],
+  [560, 560, "پورتوگال"], [570, 579, "دانیمارک"], [590, 590, "پۆڵەندا"], [594, 594, "ڕۆمانیا"],
+  [599, 599, "هەنگاریا"], [600, 601, "ئەفریقای باشوور"], [609, 609, "مۆریشیۆس"], [611, 611, "مەغریب"],
+  [613, 613, "جەزائیر"], [619, 619, "تونس"], [621, 621, "سووریا"], [622, 622, "میسر"],
+  [624, 624, "لیبیا"], [625, 625, "ئوردن"], [626, 626, "ئێران"], [627, 627, "کوەیت"],
+  [628, 628, "سعودیە"], [629, 629, "ئیمارات"], [630, 630, "قەتەر"], [690, 699, "چین"],
+  [700, 709, "نەرویج"], [729, 729, "ئیسرائیل"], [730, 739, "سوید"], [750, 750, "مەکسیک"],
+  [760, 769, "سویسرا"], [779, 779, "ئەرجەنتین"], [789, 790, "بەرازیل"], [800, 839, "ئیتاڵیا"],
+  [840, 849, "ئیسپانیا"], [858, 858, "سلۆڤاکیا"], [859, 859, "چیک"], [860, 860, "سڕبیا"],
+  [868, 869, "تورکیا"], [870, 879, "هۆڵەندا"], [880, 880, "کۆریای باشوور"], [885, 885, "تایلەند"],
+  [888, 888, "سەنگاپوورە"], [890, 890, "هیندستان"], [893, 893, "ڤێتنام"], [899, 899, "ئیندۆنیزیا"],
+  [900, 919, "نەمسا"], [930, 939, "ئوسترالیا"], [940, 949, "نیوزیلەندا"], [955, 955, "مالیزیا"]
+];
 
-const COUNTRY_NAMES = {
-  IQ: "عێراق", DE: "ئەڵمانیا", FR: "فەڕەنسا", IT: "ئیتاڵیا",
-  ES: "ئیسپانیا", GB: "بەریتانیا", OTHER: "وڵاتانی تر"
-};
-
-let mode = "name";
-let selected = null;
+const OBF = "https://world.openbeautyfacts.org";
 const $ = (id) => document.getElementById(id);
+let mode = "name";
+let current = null;      // ئەو بۆنەی ئێستا پیشان دەدرێت
+let iqdRate = null;      // ڕێژەی دۆلار بە دینار
+let scanner = null;
 
+// ================= یارمەتیدەرەکان =================
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function enc(s) { return encodeURIComponent(s); }
+function showStatus(text) { $("statusText").textContent = text; $("status").classList.remove("hidden"); }
+function hideStatus() { $("status").classList.add("hidden"); }
+function country() { return COUNTRIES.find(c => c.code === $("country").value) || COUNTRIES[0]; }
+
+async function getJSON(url, ms = 12000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
+function gs1Country(code) {
+  const digits = String(code).replace(/\D/g, "");
+  if (digits.length < 8) return null;
+  // UPC-A (١٢ ژمارە) وەک EAN-13 بە سفرێک لە پێشەوە
+  const ean = digits.length === 12 ? "0" + digits : digits;
+  const p = parseInt(ean.slice(0, 3), 10);
+  const hit = GS1.find(([a, b]) => p >= a && p <= b);
+  return hit ? hit[2] : "نەناسراو";
+}
+
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    if (document.querySelector(`script[src="${src}"]`)) return res();
+    const s = document.createElement("script");
+    s.src = src; s.onload = res; s.onerror = () => rej(new Error("load " + src));
+    document.head.appendChild(s);
+  });
+}
+
+// ================= گەڕانەکانی پێشوو =================
+function getRecent() { try { return JSON.parse(localStorage.getItem("bonnas_recent") || "[]"); } catch (e) { return []; } }
+function addRecent(q) {
+  try {
+    const list = [q, ...getRecent().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 6);
+    localStorage.setItem("bonnas_recent", JSON.stringify(list));
+  } catch (e) {}
+  renderRecent();
+}
+function renderRecent() {
+  const list = getRecent();
+  $("recent").innerHTML = list.map(q => `<button type="button" dir="auto">${esc(q)}</button>`).join("");
+  $("recent").querySelectorAll("button").forEach((b, i) => b.onclick = () => { $("q").value = list[i]; searchByName(list[i]); });
+}
+
+// ================= گۆڕینی دۆخ =================
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => setMode(t.dataset.mode));
 function setMode(m) {
   mode = m;
-  $("mName").classList.toggle("active", m === "name");
-  $("mImage").classList.toggle("active", m === "image");
-  $("mBarcode").classList.toggle("active", m === "barcode");
-  $("imageBox").style.display = m === "image" ? "block" : "none";
-  $("barcodeBox").style.display = m === "barcode" ? "block" : "none";
-  document.querySelector(".search-row").style.display = m === "name" ? "flex" : "none";
-}
-$("mName").onclick = () => setMode("name");
-$("mImage").onclick = () => setMode("image");
-$("mBarcode").onclick = () => setMode("barcode");
-
-function search() {
-  let list = [];
-  if (mode === "name") {
-    const q = $("query").value.trim().toLowerCase();
-    list = !q ? PERFUMES : PERFUMES.filter(p =>
-      p.name.toLowerCase().includes(q) ||
-      p.brand.toLowerCase().includes(q) ||
-      p.aliases.some(a => a.toLowerCase().includes(q))
-    );
-  } else if (mode === "barcode") {
-    const b = $("barcodeInput").value.trim();
-    list = PERFUMES.filter(p => p.barcode === b);
-  }
-  renderResults(list);
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.mode === m));
+  $("pane-name").classList.toggle("hidden", m !== "name");
+  $("pane-image").classList.toggle("hidden", m !== "image");
+  $("pane-barcode").classList.toggle("hidden", m !== "barcode");
+  if (m !== "barcode") stopScanner();
 }
 
-function renderResults(list) {
-  $("detail").innerHTML = "";
-  const box = $("results");
-  if (mode === "image") {
-    box.innerHTML = `<div class="empty">ئەم بەشە هێشتا کار ناکات. ناوی بۆنەکە بنووسە.</div>`;
-    return;
-  }
-  if (list.length === 0) {
-    box.innerHTML = `<div class="empty">هیچ بۆنێک نەدۆزرایەوە. ناوەکە یان بارکۆدەکە دووبارە بنووسە.</div>`;
-    return;
-  }
-  box.innerHTML = list.map((p, i) => `
-    <div class="item" data-i="${i}">
-      <h3>${p.name}</h3>
-      <p>${p.brand}</p>
-    </div>`).join("");
-  box.querySelectorAll(".item").forEach(el => {
-    el.onclick = () => showDetail(list[+el.dataset.i]);
-  });
-  if (list.length === 1) showDetail(list[0]);
-}
-
-function showDetail(p) {
-  selected = p;
-  const country = $("country").value;
-  const [min, max] = p.prices[country];
-  const priceUSD = `${min}$ تا ${max}$`;
-  const priceIQD = country === "IQ"
-    ? `<div class="sub">لەبری دیناری عێراقی: ${(min * IQD_PER_USD).toLocaleString("en")} تا ${(max * IQD_PER_USD).toLocaleString("en")} دینار (ڕێژەی نموونەیی)</div>`
-    : "";
-
-  const group = (label, arr) => `
-    <div class="note-group">
-      <strong>${label}</strong>
-      <div class="chips">${arr.map(n => `<span class="chip">${n}</span>`).join("")}</div>
-    </div>`;
-
-  $("detail").innerHTML = `
-    <div class="detail">
-      <h2>${p.name}</h2>
-      <div class="brand">${p.brand}</div>
-      <div class="notes">
-        ${group("نۆتی سەرەتایی", p.notes.top)}
-        ${group("نۆتی ناوەڕاست", p.notes.heart)}
-        ${group("نۆتی دواییی", p.notes.base)}
-      </div>
-      <div><strong>وەرز:</strong> ${p.seasons.join("، ")}</div>
-      <div class="price-box">
-        <div class="sub">نرخی ئاماژەیی لە ${COUNTRY_NAMES[country]}</div>
-        <div class="price-big">${priceUSD}</div>
-        ${priceIQD}
-      </div>
-      <div class="authentic">
-        ئەپ ناتوانێت بە تەواوی ڕەسەنایەتی بسەلمێنێت. ئەگەر بۆنەکە زۆر لە بۆنێکی ئەسڵی بچێت، ئەمە تەنها "ئەگەری کۆپی" یە.
-      </div>
-      <div class="actions">
-        <a class="btn" href="https://www.fragrantica.com/search/?query=${encodeURIComponent(p.name)}" target="_blank" rel="noopener">کردنەوە لە فراگرانتیکا</a>
-        <button class="ghost" id="copyName">کۆپیکردنی ناو</button>
-      </div>
-    </div>`;
-
-  $("copyName").onclick = () => {
-    try { navigator.clipboard.writeText(p.name); } catch (e) {}
-  };
-  $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-$("country").onchange = () => { if (selected) showDetail(selected); };
-$("searchBtn").onclick = search;
-$("query").addEventListener("keydown", e => { if (e.key === "Enter") search(); });
-$("barcodeInput").addEventListener("keydown", e => { if (e.key === "Enter") search(); });
-
-$("imageInput").onchange = (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  $("imagePreview").innerHTML = `<img class="preview-img" src="${URL.createObjectURL(file)}" alt="وێنەی بۆن">`;
+// ================= گەڕان بە ناو =================
+$("nameForm").onsubmit = (e) => {
+  e.preventDefault();
+  const q = $("q").value.trim();
+  if (q) searchByName(q);
 };
 
-// تۆمارکردنی service worker بۆ کارکردنی ئۆفلاین (PWA)
+async function searchByName(q) {
+  addRecent(q);
+  current = null;
+  $("results").innerHTML = "";
+  showStatus("لە ئینتەرنێت دەگەڕێم...");
+
+  const obfUrl = `${OBF}/cgi/search.pl?search_terms=${enc(q)}&search_simple=1&action=process&json=1&page_size=12`;
+  const [obf, wiki] = await Promise.allSettled([getJSON(obfUrl), wikiFind(q)]);
+  hideStatus();
+
+  const products = (obf.status === "fulfilled" ? (obf.value.products || []) : [])
+    .filter(p => p.product_name)
+    .map(p => ({
+      name: p.product_name,
+      brand: (p.brands || "").split(",")[0].trim(),
+      code: p.code || "",
+      image: p.image_front_small_url || p.image_front_url || "",
+      imageBig: p.image_front_url || p.image_front_small_url || "",
+      quantity: p.quantity || ""
+    }));
+  const wikiHit = wiki.status === "fulfilled" ? wiki.value : null;
+
+  // هەمیشە ئەوەی بەکارهێنەر نووسیویەتی وەک ئەنجامی یەکەم پیشان بدە
+  const base = { name: q, brand: "", code: "", image: wikiHit?.image || "", imageBig: wikiHit?.image || "", wiki: wikiHit };
+  renderResults(base, products);
+}
+
+function renderResults(base, products) {
+  const box = $("results");
+  const items = [base, ...products];
+  box.innerHTML = `
+    <div class="section-title">ئەنجامەکان</div>
+    <div class="list">${items.map((p, i) => `
+      <button class="item" data-i="${i}">
+        <div class="thumb" style="${p.image ? `background-image:url('${esc(p.image)}')` : ""}">${p.image ? "" : "❖"}</div>
+        <div>
+          <h3 dir="auto">${esc(p.name)}</h3>
+          <p>${i === 0 ? "گەڕانی ڕاستەوخۆ بەم ناوە لە ئینتەرنێت" : esc([p.brand, p.quantity].filter(Boolean).join(" · ")) || "بەرهەم"}</p>
+        </div>
+      </button>`).join("")}
+    </div>
+    ${products.length ? "" : `<p class="hint">لە بنکەی گشتیی Open Beauty Facts بەرهەمێکی تر بەم ناوە نەدۆزرایەوە، بەڵام دەتوانیت لە ئەنجامی یەکەمەوە ڕاستەوخۆ لە ئینتەرنێت بگەڕێیت.</p>`}
+    <div id="detail"></div>`;
+  box.querySelectorAll(".item").forEach(el => el.onclick = () => showDetail(items[+el.dataset.i]));
+  showDetail(items[0], false);
+}
+
+// ================= ویکیپیدیا =================
+async function wikiFind(q) {
+  const s = await getJSON(`https://en.wikipedia.org/w/rest.php/v1/search/page?q=${enc(q + " perfume")}&limit=5`);
+  const page = (s.pages || []).find(p => /perfume|fragrance|cologne|eau de|parfum|scent/i.test((p.description || "") + " " + (p.excerpt || "")));
+  if (!page) return null;
+  const sum = await getJSON(`https://en.wikipedia.org/api/rest_v1/page/summary/${enc(page.key)}`);
+  return {
+    title: sum.title,
+    text: sum.extract || "",
+    image: sum.thumbnail?.source || "",
+    url: sum.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${enc(page.key)}`
+  };
+}
+
+// ================= وەرگێڕان بۆ کوردی =================
+async function translateToKurdish(text) {
+  const chunk = text.slice(0, 480);
+  const d = await getJSON(`https://api.mymemory.translated.net/get?q=${enc(chunk)}&langpair=en|ckb`);
+  const out = d?.responseData?.translatedText;
+  if (!out || /INVALID|QUERY LENGTH|MYMEMORY WARNING/i.test(out)) throw new Error("no translation");
+  return out;
+}
+
+// ================= پیشاندانی وردەکاری =================
+function showDetail(p, scroll = true) {
+  current = p;
+  const c = country();
+  const label = [p.brand, p.name].filter(Boolean).join(" ");
+  const qName = p.brand && !p.name.toLowerCase().includes(p.brand.toLowerCase()) ? label : p.name;
+
+  const priceUrl = c.code === "IQ"
+    ? `https://www.google.com/search?gl=iq&hl=ar&q=${enc(qName + " عطر سعر العراق")}`
+    : `https://www.google.com/search?tbm=shop&gl=${c.gl}&hl=${c.hl}&q=${enc(qName + " perfume")}`;
+
+  const links = [
+    ["فراگرانتیکا", "نۆتەکان، وەرز و دەنگدان", `https://www.google.com/search?q=${enc(qName + " site:fragrantica.com")}`],
+    ["سایتی فەرمی", "زانیاری ڕەسمیی کۆمپانیاکە", `https://www.google.com/search?q=${enc(qName + " perfume official site")}`],
+    [`نرخ لە ${c.name}`, "فرۆشگاکان و نرخی ئێستا", priceUrl],
+    ["هاوشێوە و کۆپی", "کام بۆنی ئەسڵی دەچێت", `https://www.google.com/search?q=${enc(qName + " clone dupe smells like")}`],
+    ["Parfumo", "هەڵسەنگاندن و نۆتەکان", `https://www.google.com/search?q=${enc(qName + " site:parfumo.com")}`],
+    ["ڤیدیۆی هەڵسەنگاندن", "یوتیوب", `https://www.youtube.com/results?search_query=${enc(qName + " review")}`],
+    ["وێنەکانی بۆتڵ", "بۆ بەراوردکردنی ئەسڵی", `https://www.google.com/search?tbm=isch&q=${enc(qName + " perfume bottle")}`],
+    ["گەڕانی گشتی", "هەموو ئینتەرنێت", `https://www.google.com/search?q=${enc(qName + " perfume notes")}`]
+  ];
+
+  const where = p.code ? gs1Country(p.code) : null;
+  const img = p.imageBig || p.image;
+
+  $("detail").innerHTML = `
+    <div class="card detail">
+      <div class="detail-head">
+        <div class="thumb" style="${img ? `background-image:url('${esc(img)}')` : ""}">${img ? "" : "❖"}</div>
+        <div>
+          <h2 dir="auto">${esc(p.name)}</h2>
+          ${p.brand ? `<div class="brand" dir="auto">${esc(p.brand)}</div>` : ""}
+          ${p.code ? `<div class="brand">بارکۆد: <span class="ltr">${esc(p.code)}</span></div>` : ""}
+        </div>
+      </div>
+
+      ${p.wiki ? `
+      <div class="block">
+        <h4>دەربارەی ئەم بۆنە</h4>
+        <p id="wikiText" dir="auto">${esc(p.wiki.text)}</p>
+        <div class="row" style="margin-top:8px; flex-wrap:wrap">
+          <button class="ghost" id="trBtn">وەرگێڕان بۆ کوردی</button>
+          <a class="btn ghost" href="${esc(p.wiki.url)}" target="_blank" rel="noopener">سەرچاوە: ویکیپیدیا</a>
+        </div>
+      </div>` : ""}
+
+      <div class="block">
+        <h4>زانیاری ڕاستەوخۆ لە ئینتەرنێت</h4>
+        <p class="hint" style="margin:0">هەر دوگمەیەک گەڕانێکی زیندوو دەکاتەوە لەسەر ئەم بۆنە.</p>
+        <div class="links">
+          ${links.map(([t, s, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(t)}</b><small>${esc(s)}</small></a>`).join("")}
+        </div>
+      </div>
+
+      ${where ? `
+      <div class="block">
+        <h4>وڵاتی تۆمارکردنی بارکۆد</h4>
+        <p>بارکۆدەکە لە <span class="badge ${where === "نەناسراو" ? "warn" : "ok"}">${esc(where)}</span> تۆمار کراوە.</p>
+        <p class="hint">ئەگەر ئەم وڵاتە لەگەڵ وڵاتی کۆمپانیای بۆنەکە ناگونجێت، ئاگادار بە. هەندێک کۆمپانیا لە وڵاتێکی تر بارکۆد تۆمار دەکەن، بۆیە ئەمە تەنها نیشانەیەکە، نەک بەڵگە.</p>
+      </div>` : ""}
+
+      ${c.code === "IQ" ? `
+      <div class="block">
+        <h4>گۆڕینی دۆلار بۆ دینار</h4>
+        <p id="rateText">ڕێژەی ئێستا وەردەگیرێت...</p>
+        <div class="rate-row">
+          <input id="usdIn" type="number" inputmode="decimal" dir="ltr" placeholder="دۆلار">
+          <span>=</span>
+          <strong id="iqdOut" class="ltr">—</strong>
+        </div>
+        <p class="hint">ئەمە ڕێژەی فەرمییە. نرخی بازاڕ لە عێراق جیاوازە.</p>
+      </div>` : ""}
+
+      <div class="block">
+        <h4>پشکنینی ئەسڵی و کۆپی</h4>
+        <ul class="checklist">
+          <li>بارکۆدی سەر کارتۆن و سەر بۆتڵ وەک یەک بن.</li>
+          <li>ژمارەی بەچ (Batch) لە ژێر بۆتڵ و سەر کارتۆن هاوشێوە بێت.</li>
+          <li>نووسین و لۆگۆ ڕێک و ڕوون بن، بێ هەڵەی ڕێنووس.</li>
+          <li>بۆتڵ و سەرپۆش لەگەڵ وێنەی فەرمییەکە بەراورد بکە (دوگمەی «وێنەکانی بۆتڵ»).</li>
+          <li>نرخێکی زۆر کەمتر لە نرخی بازاڕ نیشانەی مەترسییە.</li>
+        </ul>
+        <p class="hint">ئەپ ناتوانێت بە تەواوی ئەسڵی بسەلمێنێت؛ ئەمانە تەنها یارمەتیدەرن.</p>
+      </div>
+    </div>`;
+
+  const tr = $("trBtn");
+  if (tr) tr.onclick = async () => {
+    tr.disabled = true; tr.textContent = "وەردەگێڕدرێت...";
+    try {
+      $("wikiText").textContent = await translateToKurdish(p.wiki.text);
+      tr.textContent = "وەرگێڕدرا ✓";
+    } catch (e) {
+      tr.textContent = "وەرگێڕان ئێستا بەردەست نییە";
+    }
+  };
+
+  if (c.code === "IQ") setupRate();
+  if (scroll) $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ================= ڕێژەی دینار =================
+async function setupRate() {
+  const out = $("rateText");
+  try {
+    if (!iqdRate) {
+      const d = await getJSON("https://open.er-api.com/v6/latest/USD");
+      iqdRate = d?.rates?.IQD || null;
+    }
+    if (!iqdRate) throw new Error("no rate");
+    out.innerHTML = `١ دۆلار ≈ <span class="ltr">${Math.round(iqdRate).toLocaleString("en")}</span> دینار`;
+  } catch (e) {
+    out.textContent = "ڕێژەی ئێستا وەرنەگیرا. دواتر هەوڵ بدەرەوە.";
+  }
+  const inp = $("usdIn");
+  if (inp) inp.oninput = () => {
+    const v = parseFloat(inp.value);
+    $("iqdOut").textContent = iqdRate && v > 0 ? Math.round(v * iqdRate).toLocaleString("en") + " IQD" : "—";
+  };
+}
+
+$("country").onchange = () => { if (current) showDetail(current, false); };
+
+// ================= گەڕان بە بارکۆد =================
+$("bcGo").onclick = () => { const v = $("bc").value.trim(); if (v) searchByBarcode(v); };
+$("bc").addEventListener("keydown", e => { if (e.key === "Enter") $("bcGo").click(); });
+
+async function searchByBarcode(code) {
+  code = code.replace(/\D/g, "");
+  if (code.length < 8) { $("results").innerHTML = `<div class="empty">ژمارەی بارکۆد کەمە. هەموو ژمارەکانی ژێر بارکۆدەکە بنووسە.</div>`; return; }
+  $("bc").value = code;
+  $("results").innerHTML = "";
+  showStatus("بارکۆدەکە لە ئینتەرنێت دەگەڕێت...");
+
+  let found = null;
+  try {
+    const d = await getJSON(`${OBF}/api/v2/product/${code}.json`);
+    if (d.status === 1 && d.product) {
+      const p = d.product;
+      found = {
+        name: p.product_name || p.generic_name || "", brand: (p.brands || "").split(",")[0].trim(),
+        code, image: p.image_front_small_url || p.image_front_url || "", imageBig: p.image_front_url || "", quantity: p.quantity || ""
+      };
+    }
+  } catch (e) {}
+
+  if (!found || !found.name) {
+    try {
+      const d = await getJSON(`https://api.upcitemdb.com/prod/trial/lookup?upc=${code}`);
+      const it = d.items && d.items[0];
+      if (it) found = { name: it.title, brand: it.brand || "", code, image: (it.images || [])[0] || "", imageBig: (it.images || [])[0] || "" };
+    } catch (e) {}
+  }
+  hideStatus();
+
+  if (found && found.name) {
+    let wiki = null;
+    try { wiki = await wikiFind([found.brand, found.name].filter(Boolean).join(" ")); } catch (e) {}
+    found.wiki = wiki;
+    $("results").innerHTML = `<div class="section-title">ئەنجام</div><div id="detail"></div>`;
+    showDetail(found);
+  } else {
+    // ناوەکە نەدۆزرایەوە، بەڵام هێشتا زانیاری وڵات و گەڕانی ڕاستەوخۆ پیشان دەدەین
+    const where = gs1Country(code);
+    $("results").innerHTML = `
+      <div class="section-title">ئەنجام</div>
+      <div class="card">
+        <p>ناوی ئەم بارکۆدە لە بنکە گشتییەکاندا نەدۆزرایەوە.</p>
+        <p>بارکۆدەکە لە <span class="badge ${where === "نەناسراو" ? "warn" : "ok"}">${esc(where)}</span> تۆمار کراوە.</p>
+        <div class="links">
+          <a href="https://www.google.com/search?q=${enc(code)}" target="_blank" rel="noopener"><b>گەڕان بە بارکۆد لە گوگڵ</b><small>زۆرجار ناوی بۆنەکە دەردەکەوێت</small></a>
+          <a href="https://www.google.com/search?tbm=isch&q=${enc(code)}" target="_blank" rel="noopener"><b>وێنەکان بەم بارکۆدە</b><small>بۆ ناسینەوەی بۆتڵ</small></a>
+        </div>
+        <p class="hint">ئەگەر ناوی بۆنەکەت زانی، لە بەشی «ناو» بینووسە.</p>
+      </div>`;
+  }
+}
+
+// ================= کامێرای بارکۆد =================
+const BC_FORMATS = () => [
+  Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8,
+  Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E,
+  Html5QrcodeSupportedFormats.CODE_128
+];
+
+$("scanBtn").onclick = async () => {
+  if (scanner) { stopScanner(); return; }
+  if (typeof Html5Qrcode === "undefined") { alertBox("ئامرازی خوێندنەوەی بارکۆد بار نەبوو. ئینتەرنێتەکەت بپشکنە."); return; }
+  $("scanner").classList.remove("hidden");
+  $("scanBtn").textContent = "وەستاندنی کامێرا";
+  try {
+    scanner = new Html5Qrcode("scanner", { formatsToSupport: BC_FORMATS(), verbose: false });
+    await scanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 260, height: 130 } },
+      (text) => { stopScanner(); searchByBarcode(text); },
+      () => {}
+    );
+  } catch (e) {
+    stopScanner();
+    alertBox("کامێرا نەکرایەوە. ڕێگە بە کامێرا بدە، یان ژمارەی بارکۆدەکە بە دەست بنووسە.");
+  }
+};
+
+function stopScanner() {
+  const s = scanner; scanner = null;
+  $("scanner").classList.add("hidden");
+  $("scanBtn").textContent = "📷 خوێندنەوەی بارکۆد بە کامێرا";
+  if (s) { s.stop().then(() => s.clear()).catch(() => {}); }
+}
+
+function alertBox(msg) {
+  $("results").innerHTML = `<div class="empty">${esc(msg)}</div>`;
+}
+
+// ================= گەڕان بە وێنە =================
+$("imgInput").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const prev = $("imgPreview");
+  prev.src = URL.createObjectURL(file);
+  prev.classList.remove("hidden");
+  $("results").innerHTML = "";
+
+  // ١. سەرەتا بارکۆد لە وێنەکەدا بدۆزەرەوە
+  if (typeof Html5Qrcode !== "undefined") {
+    showStatus("بارکۆد لە وێنەکەدا دەگەڕێم...");
+    try {
+      const reader = new Html5Qrcode("scanFileBox", { formatsToSupport: BC_FORMATS(), verbose: false });
+      const code = await reader.scanFile(file, false);
+      try { reader.clear(); } catch (err) {}
+      hideStatus();
+      if (code) { searchByBarcode(code); return; }
+    } catch (err) { /* بارکۆد نەدۆزرایەوە */ }
+  }
+
+  // ٢. نووسینی سەر بۆتڵەکە بخوێنەرەوە (OCR)
+  showStatus("نووسینی سەر بۆتڵەکە دەخوێنمەوە... (یەکەم جار کەمێک کات دەبات)");
+  try {
+    await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
+    const { data } = await Tesseract.recognize(file, "eng");
+    hideStatus();
+    const guess = pickName(data.text || "");
+    $("results").innerHTML = `
+      <div class="section-title">نووسینی خوێندراوە</div>
+      <div class="card">
+        <p class="hint" style="margin-top:0">ئەگەر هەڵەیە، ڕاستی بکەرەوە، پاشان گەڕان بکە.</p>
+        <form id="ocrForm" class="row">
+          <input id="ocrQ" type="search" dir="auto" value="${esc(guess)}" placeholder="ناوی بۆنەکە">
+          <button type="submit">گەڕان</button>
+        </form>
+      </div>`;
+    $("ocrForm").onsubmit = (ev) => {
+      ev.preventDefault();
+      const q = $("ocrQ").value.trim();
+      if (q) { setMode("name"); $("q").value = q; searchByName(q); }
+    };
+    if (guess) { setMode("name"); $("q").value = guess; searchByName(guess); }
+  } catch (err) {
+    hideStatus();
+    alertBox("نووسینی سەر وێنەکە نەخوێندرایەوە. وێنەیەکی ڕوونتر بگرە، یان ناوەکە بنووسە.");
+  }
+};
+
+// باشترین ڕیزەکانی نووسین وەک ناوی بۆن هەڵبژێرە
+function pickName(text) {
+  const stop = /^(eau|de|parfum|toilette|edp|edt|ml|fl|oz|spray|vaporisateur|natural|made|in|for|men|women|homme|femme|pour|intense|extrait|cologne|\d+)$/i;
+  const lines = text.split(/\n+/)
+    .map(l => l.replace(/[^A-Za-z0-9&'.\- ]/g, " ").replace(/\s+/g, " ").trim())
+    .filter(l => /[A-Za-z]{3,}/.test(l) && l.length <= 40);
+  const scored = lines.map(l => {
+    const words = l.split(" ").filter(w => w.length > 1 && !stop.test(w));
+    const upper = (l.match(/[A-Z]/g) || []).length / Math.max(1, (l.match(/[A-Za-z]/g) || []).length);
+    return { l: words.join(" "), s: words.length ? words.join("").length * (0.6 + upper) : 0 };
+  }).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
+  return scored.slice(0, 2).map(x => x.l).join(" ").trim();
+}
+
+// ================= دەستپێکردن =================
+$("country").innerHTML = COUNTRIES.map(c => `<option value="${c.code}">${esc(c.name)}</option>`).join("");
+try { const saved = localStorage.getItem("bonnas_country"); if (saved) $("country").value = saved; } catch (e) {}
+$("country").addEventListener("change", () => { try { localStorage.setItem("bonnas_country", $("country").value); } catch (e) {} });
+renderRecent();
+
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
-
-setMode("name");
-renderResults(PERFUMES);
 </script>
 </body>
 </html>
