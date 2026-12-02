@@ -130,6 +130,8 @@
   .empty { color: var(--muted); text-align: center; padding: 18px; }
   .rate-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
   .rate-row input { max-width: 140px; }
+  .toggle { display: flex; gap: 8px; align-items: center; margin-top: 12px; color: var(--gold-soft); font-size: 14px; cursor: pointer; }
+  .toggle input { width: 20px; height: 20px; accent-color: #d4af6a; }
   footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 30px; padding: 0 16px; }
   @media (max-width: 420px) { .links { grid-template-columns: 1fr; } .logo { font-size: 30px; } }
 </style>
@@ -180,6 +182,7 @@
       <label for="country">وڵات</label>
       <select id="country"></select>
     </div>
+    <label class="toggle"><input type="checkbox" id="autoTr" checked> سایتەکان بە کوردی بکەرەوە (وەرگێڕانی خۆکار)</label>
   </section>
 
   <div id="status" class="status hidden"><div class="spin"></div><span id="statusText"></span></div>
@@ -235,7 +238,7 @@ const GS1 = [
 ];
 
 const OBF = "https://world.openbeautyfacts.org";
-const APP_VERSION = "2.4";
+const APP_VERSION = "2.5";
 const QR_SRCS = ["https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js", "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"];
 async function ensureQr() {
   if (typeof Html5Qrcode !== "undefined") return;
@@ -247,7 +250,6 @@ async function ensureQr() {
 const $ = (id) => document.getElementById(id);
 let mode = "name";
 let current = null;      // ئەو بۆنەی ئێستا پیشان دەدرێت
-let iqdRate = null;      // ڕێژەی دۆلار بە دینار
 let scanner = null;
 
 // ================= یارمەتیدەرەکان =================
@@ -257,6 +259,17 @@ function esc(s) {
 function enc(s) { return encodeURIComponent(s); }
 function showStatus(text) { $("statusText").textContent = text; $("status").classList.remove("hidden"); }
 function hideStatus() { $("status").classList.add("hidden"); }
+function autoTr() { return $("autoTr").checked; }
+// هەر لینکێک لە ڕێگەی وەرگێڕی گوگڵ بە کوردی دەکرێتەوە
+function tr(url) {
+  if (!autoTr()) return url;
+  try {
+    const u = new URL(url);
+    if (/(^|\.)google\.com$/.test(u.hostname)) { u.searchParams.set("hl", "ckb"); return u.toString(); }
+    if (/(^|\.)youtube\.com$/.test(u.hostname)) return url;
+    return `https://translate.google.com/translate?sl=auto&tl=ckb&hl=ckb&u=${enc(url)}`;
+  } catch (e) { return url; }
+}
 function country() { return COUNTRIES.find(c => c.code === $("country").value) || COUNTRIES[0]; }
 
 async function getJSON(url, ms = 12000) {
@@ -433,15 +446,15 @@ function showDetail(p, scroll = true) {
         <p id="wikiText" dir="auto">${esc(p.wiki.text)}</p>
         <div class="row" style="margin-top:8px; flex-wrap:wrap">
           <button class="ghost" id="trBtn">وەرگێڕان بۆ کوردی</button>
-          <a class="btn ghost" href="${esc(p.wiki.url)}" target="_blank" rel="noopener">سەرچاوە: ویکیپیدیا</a>
+          <a class="btn ghost" href="${esc(tr(p.wiki.url))}" target="_blank" rel="noopener">سەرچاوە: ویکیپیدیا</a>
         </div>
       </div>` : ""}
 
       <div class="block">
         <h4>زانیاری ڕاستەوخۆ لە ئینتەرنێت</h4>
-        <p class="hint" style="margin:0">هەر دوگمەیەک گەڕانێکی زیندوو دەکاتەوە لەسەر ئەم بۆنە.</p>
+        <p class="hint" style="margin:0">${autoTr() ? "هەر دوگمەیەک گەڕانێکی زیندوو دەکاتەوە. لە ئەنجامەکانی گوگڵ، لەسەر «وەرگێڕانی ئەم پەڕەیە» کلیک بکە تا سایتەکە بە کوردی بکرێتەوە." : "هەر دوگمەیەک گەڕانێکی زیندوو دەکاتەوە لەسەر ئەم بۆنە."}</p>
         <div class="links">
-          ${links.map(([t, s, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(t)}</b><small>${esc(s)}</small></a>`).join("")}
+          ${links.map(([t, s, u]) => `<a href="${esc(tr(u))}" target="_blank" rel="noopener"><b>${esc(t)}</b><small>${esc(s)}</small></a>`).join("")}
         </div>
       </div>
 
@@ -454,14 +467,19 @@ function showDetail(p, scroll = true) {
 
       ${c.code === "IQ" ? `
       <div class="block">
-        <h4>گۆڕینی دۆلار بۆ دینار</h4>
-        <p id="rateText">ڕێژەی ئێستا وەردەگیرێت...</p>
+        <h4>دۆلار بە دینار</h4>
+        <p id="rateText">نرخی بۆرسە وەردەگیرێت...</p>
+        <p id="rateOfficial" class="hint" style="margin:2px 0 0"></p>
         <div class="rate-row">
           <input id="usdIn" type="number" inputmode="decimal" dir="ltr" placeholder="دۆلار">
           <span>=</span>
           <strong id="iqdOut" class="ltr">—</strong>
         </div>
-        <p class="hint">ئەمە ڕێژەی فەرمییە. نرخی بازاڕ لە عێراق جیاوازە.</p>
+        <button type="button" class="ghost wide" id="myRateBtn">نرخی بۆرسەی ئەمڕۆ خۆم دادەنێم</button>
+        <div id="myRateBox" class="rate-row hidden">
+          <input id="myRate" type="number" inputmode="numeric" dir="ltr" placeholder="بۆ نموونە 1670">
+          <button type="button" id="myRateSave">پاشەکەوت</button>
+        </div>
       </div>` : ""}
 
       <div class="block">
@@ -504,23 +522,35 @@ function showDetail(p, scroll = true) {
   if (scroll) $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-// ================= ڕێژەی دینار =================
+// ================= ڕێژەی دینار (بۆرسە) =================
+let marketRate = null, marketDate = "", officialRate = null;
+function fmt(n) { return Math.round(n).toLocaleString("en"); }
+function myRate() { try { const v = parseFloat(localStorage.getItem("bonnas_myrate")); return v > 0 ? v : null; } catch (e) { return null; } }
+
 async function setupRate() {
-  const out = $("rateText");
-  try {
-    if (!iqdRate) {
-      const d = await getJSON("https://open.er-api.com/v6/latest/USD");
-      iqdRate = d?.rates?.IQD || null;
-    }
-    if (!iqdRate) throw new Error("no rate");
-    out.innerHTML = `١ دۆلار ≈ <span class="ltr">${Math.round(iqdRate).toLocaleString("en")}</span> دینار`;
-  } catch (e) {
-    out.textContent = "ڕێژەی ئێستا وەرنەگیرا. دواتر هەوڵ بدەرەوە.";
+  if (!marketRate) {
+    try { const d = await getJSON("rate.json?ts=" + Date.now()); marketRate = d.usd_iqd_market || null; marketDate = d.updated || ""; } catch (e) {}
   }
+  if (!officialRate) {
+    try { const d = await getJSON("https://open.er-api.com/v6/latest/USD"); officialRate = d?.rates?.IQD || null; } catch (e) {}
+  }
+  const out = $("rateText");
+  if (!out) return; // بەکارهێنەر وڵاتی گۆڕیوە
+  const mine = myRate();
+  const rate = mine || marketRate || officialRate;
+  if (mine) out.innerHTML = `نرخی بۆرسە (نرخی خۆت): ١ دۆلار = <b class="ltr">${fmt(mine)}</b> دینار`;
+  else if (marketRate) out.innerHTML = `نرخی بۆرسە: ١ دۆلار = <b class="ltr">${fmt(marketRate)}</b> دینار` + (marketDate ? `<br><span class="hint">نوێکراوەتەوە: <span class="ltr">${esc(marketDate)}</span></span>` : "");
+  else out.textContent = "نرخی بۆرسە وەرنەگیرا. دەتوانیت خۆت دایبنێیت.";
+  $("rateOfficial").innerHTML = officialRate ? `نرخی بانکی فەرمی: <span class="ltr">${fmt(officialRate)}</span> دینار` : "";
+
   const inp = $("usdIn");
-  if (inp) inp.oninput = () => {
-    const v = parseFloat(inp.value);
-    $("iqdOut").textContent = iqdRate && v > 0 ? Math.round(v * iqdRate).toLocaleString("en") + " IQD" : "—";
+  const calc = () => { const v = parseFloat(inp.value); $("iqdOut").textContent = rate && v > 0 ? fmt(v * rate) + " IQD" : "—"; };
+  inp.oninput = calc; calc();
+  $("myRateBtn").onclick = () => { $("myRateBox").classList.toggle("hidden"); $("myRate").value = mine || marketRate || ""; };
+  $("myRateSave").onclick = () => {
+    const v = parseFloat($("myRate").value);
+    try { if (v > 0) localStorage.setItem("bonnas_myrate", String(v)); else localStorage.removeItem("bonnas_myrate"); } catch (e) {}
+    setupRate();
   };
 }
 
@@ -573,8 +603,8 @@ async function searchByBarcode(code) {
         <p>ناوی ئەم بارکۆدە لە بنکە گشتییەکاندا نەدۆزرایەوە.</p>
         <p>بارکۆدەکە لە <span class="badge ${where === "نەناسراو" ? "warn" : "ok"}">${esc(where)}</span> تۆمار کراوە.</p>
         <div class="links">
-          <a href="https://www.google.com/search?q=${enc(code)}" target="_blank" rel="noopener"><b>گەڕان بە بارکۆد لە گوگڵ</b><small>زۆرجار ناوی بۆنەکە دەردەکەوێت</small></a>
-          <a href="https://www.google.com/search?tbm=isch&q=${enc(code)}" target="_blank" rel="noopener"><b>وێنەکان بەم بارکۆدە</b><small>بۆ ناسینەوەی بۆتڵ</small></a>
+          <a href="${esc(tr("https://www.google.com/search?q=" + enc(code)))}" target="_blank" rel="noopener"><b>گەڕان بە بارکۆد لە گوگڵ</b><small>زۆرجار ناوی بۆنەکە دەردەکەوێت</small></a>
+          <a href="${esc(tr("https://www.google.com/search?tbm=isch&q=" + enc(code)))}" target="_blank" rel="noopener"><b>وێنەکان بەم بارکۆدە</b><small>بۆ ناسینەوەی بۆتڵ</small></a>
         </div>
         <p class="hint">ئەگەر ناوی بۆنەکەت زانی، لە بەشی «ناو» بینووسە.</p>
       </div>`;
@@ -687,6 +717,11 @@ function pickName(text) {
 // ================= دەستپێکردن =================
 $("country").innerHTML = COUNTRIES.map(c => `<option value="${c.code}">${esc(c.name)}</option>`).join("");
 try { const saved = localStorage.getItem("bonnas_country"); if (saved) $("country").value = saved; } catch (e) {}
+try { if (localStorage.getItem("bonnas_autotr") === "0") $("autoTr").checked = false; } catch (e) {}
+$("autoTr").addEventListener("change", () => {
+  try { localStorage.setItem("bonnas_autotr", $("autoTr").checked ? "1" : "0"); } catch (e) {}
+  if (current) showDetail(current, false);
+});
 $("country").addEventListener("change", () => { try { localStorage.setItem("bonnas_country", $("country").value); } catch (e) {} });
 renderRecent();
 $("ver").textContent = "وەشان " + APP_VERSION;
