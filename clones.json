@@ -1,0 +1,71 @@
+{
+  "updated": "2026-12-02",
+  "note": "Community comparisons (what perfume users widely say), not official statements by the companies.",
+  "pairs": [
+    {
+      "clone":    { "brand": "Armaf", "name": "Club de Nuit Intense Man", "country": "ئیمارات",
+                    "match": ["club de nuit intense man", "club de nuit intense", "cdnim", "كلوب دي نوي انتنس"],
+                    "exclude": ["woman", "women", "femme", "sillage", "untold", "milestone", "iconic"] },
+      "original": { "brand": "Creed", "name": "Aventus", "country": "فەڕەنسا / بەریتانیا",
+                    "match": ["creed aventus", "aventus"], "exclude": ["cologne", "her", "absolu", "femme"] }
+    },
+    {
+      "clone":    { "brand": "Al Haramain", "name": "L'Aventure", "country": "ئیمارات",
+                    "match": ["al haramain l aventure", "l aventure", "laventure", "لافنتور"],
+                    "exclude": ["femme", "intense", "blanche", "knight", "rose"] },
+      "original": { "brand": "Creed", "name": "Aventus", "country": "فەڕەنسا / بەریتانیا",
+                    "match": ["creed aventus", "aventus"], "exclude": ["cologne", "her", "absolu", "femme"] }
+    },
+    {
+      "clone":    { "brand": "Lattafa", "name": "Khamrah", "country": "ئیمارات",
+                    "match": ["khamrah", "خمرة", "خمره", "خەمرە"], "exclude": ["qahwa", "dukhan", "قهوة"] },
+      "original": { "brand": "Kilian", "name": "Angels' Share", "country": "فەڕەنسا",
+                    "match": ["angels share", "angel s share", "kilian angels"], "exclude": [] }
+    },
+    {
+      "clone":    { "brand": "Lattafa", "name": "Asad", "country": "ئیمارات",
+                    "match": ["lattafa asad", "asad", "اسد لطافة", "لطافة اسد", "ئەسەد"],
+                    "exclude": ["bourbon", "zanzibar", "elixir"] },
+      "original": { "brand": "Dior", "name": "Sauvage Elixir", "country": "فەڕەنسا",
+                    "match": ["sauvage elixir"], "exclude": [] }
+    },
+    {
+      "clone":    { "brand": "Armaf", "name": "Club de Nuit Untold", "country": "ئیمارات",
+                    "match": ["club de nuit untold", "untold"], "exclude": [] },
+      "original": { "brand": "Maison Francis Kurkdjian", "name": "Baccarat Rouge 540", "country": "فەڕەنسا",
+                    "match": ["baccarat rouge 540", "baccarat rouge", "br540", "br 540"], "exclude": ["extrait"] }
+    },
+    {
+      "clone":    { "brand": "Armaf", "name": "Club de Nuit Milestone", "country": "ئیمارات",
+                    "match": ["club de nuit milestone", "milestone"], "exclude": [] },
+      "original": { "brand": "Creed", "name": "Silver Mountain Water", "country": "فەڕەنسا / بەریتانیا",
+                    "match": ["silver mountain water"], "exclude": [] }
+    },
+    {
+      "clone":    { "brand": "Armaf", "name": "Club de Nuit Iconic", "country": "ئیمارات",
+                    "match": ["club de nuit iconic", "cdn iconic"], "exclude": [] },
+      "original": { "brand": "Chanel", "name": "Bleu de Chanel", "country": "فەڕەنسا",
+                    "match": ["bleu de chanel"], "exclude": [] }
+    },
+    {
+      "clone":    { "brand": "Afnan", "name": "9PM", "country": "ئیمارات",
+                    "match": ["afnan 9pm", "9pm", "9 pm", "9 مساء"],
+                    "exclude": ["rebel", "elixir", "femme", "night out", "9am"] },
+      "original": { "brand": "Jean Paul Gaultier", "name": "Ultra Male", "country": "فەڕەنسا",
+                    "match": ["ultra male"], "exclude": [] }
+    },
+    {
+      "clone":    { "brand": "Lattafa", "name": "Bade'e Al Oud Oud for Glory", "country": "ئیمارات",
+                    "match": ["oud for glory", "عود المجد"], "exclude": [] },
+      "original": { "brand": "Initio", "name": "Oud for Greatness", "country": "فەڕەنسا",
+                    "match": ["oud for greatness"], "exclude": [] }
+    },
+    {
+      "clone":    { "brand": "Lattafa", "name": "Fakhar Black", "country": "ئیمارات",
+                    "match": ["fakhar black", "fakhar lattafa", "fakhar", "فخر لطافة", "فەخر"],
+                    "exclude": ["rose", "gold", "femme", "women", "woman", "extrait"] },
+      "original": { "brand": "Yves Saint Laurent", "name": "Y Eau de Parfum", "country": "فەڕەنسا",
+                    "match": ["ysl y", "saint laurent y", "y eau de parfum"], "exclude": ["libre", "black opium", "myslf"] }
+    }
+  ]
+}

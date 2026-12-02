@@ -130,6 +130,12 @@
   .empty { color: var(--muted); text-align: center; padding: 18px; }
   .rate-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
   .rate-row input { max-width: 140px; }
+  .clone { border-color: #6b5532; background: linear-gradient(180deg, #221b13 0%, var(--bg) 100%); }
+  .orig { display: flex; gap: 12px; align-items: center; margin: 10px 0; }
+  .orig .thumb { width: 76px; height: 76px; }
+  .orig-name { font-size: 18px; color: var(--gold); }
+  .clone-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .clone-row:first-of-type { border-top: 0; }
   .toggle { display: flex; gap: 8px; align-items: center; margin-top: 12px; color: var(--gold-soft); font-size: 14px; cursor: pointer; }
   .toggle input { width: 20px; height: 20px; accent-color: #d4af6a; }
   footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 30px; padding: 0 16px; }
@@ -238,7 +244,7 @@ const GS1 = [
 ];
 
 const OBF = "https://world.openbeautyfacts.org";
-const APP_VERSION = "2.6";
+const APP_VERSION = "2.7";
 const QR_SRCS = ["https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js", "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"];
 async function ensureQr() {
   if (typeof Html5Qrcode !== "undefined") return;
@@ -251,6 +257,7 @@ const $ = (id) => document.getElementById(id);
 let mode = "name";
 let current = null;      // ئەو بۆنەی ئێستا پیشان دەدرێت
 let scanner = null;
+let clonesP = null;      // لیستی هاوبۆنەکان
 
 // ================= یارمەتیدەرەکان =================
 function esc(s) {
@@ -404,6 +411,100 @@ async function translateToKurdish(text) {
   return out;
 }
 
+// ================= لینکی نرخ و فراگرانتیکا =================
+function priceLink(name, c) {
+  return c.code === "IQ"
+    ? `https://www.google.com/search?gl=iq&hl=ar&q=${enc(name + " عطر سعر العراق")}`
+    : `https://www.google.com/search?tbm=shop&gl=${c.gl}&hl=${c.hl}&q=${enc(name + " perfume")}`;
+}
+function fragLink(name) { return `https://www.google.com/search?q=${enc(name + " site:fragrantica.com")}`; }
+
+// ================= هاوبۆن (کڵۆن / دوپ) =================
+function normTokens(s) {
+  return String(s || "").toLowerCase().normalize("NFKD")
+    .replace(/[\u0300-\u036f\u064b-\u065f]/g, "").replace(/[أإآ]/g, "ا")
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean);
+}
+function hasPhrase(tokens, phrase) { const set = new Set(tokens); return normTokens(phrase).every(t => set.has(t)); }
+function matchesSide(text, side) {
+  const tokens = normTokens(text);
+  if (!tokens.length) return false;
+  if ((side.exclude || []).some(x => hasPhrase(tokens, x))) return false;
+  return (side.match || []).some(x => hasPhrase(tokens, x));
+}
+
+async function liveImage(name) {
+  try {
+    const d = await getJSON(`${OBF}/cgi/search.pl?search_terms=${enc(name)}&search_simple=1&action=process&json=1&page_size=6`);
+    const hit = (d.products || []).find(x => x.image_front_small_url || x.image_front_url);
+    if (hit) return hit.image_front_url || hit.image_front_small_url;
+  } catch (e) {}
+  try { const w = await wikiFind(name); if (w && w.image) return w.image; } catch (e) {}
+  return "";
+}
+
+function goSearch(name) {
+  setMode("name"); $("q").value = name; searchByName(name);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function renderClone(p) {
+  const box = $("cloneBox");
+  if (!box) return;
+  let data = { pairs: [] };
+  try { data = await (clonesP || Promise.resolve(data)); } catch (e) {}
+  if (current !== p || !$("cloneBox")) return;
+  const text = [p.brand, p.name].filter(Boolean).join(" ");
+  const asClone = (data.pairs || []).filter(x => matchesSide(text, x.clone));
+  const asOrig = (data.pairs || []).filter(x => !asClone.includes(x) && matchesSide(text, x.original));
+  const c = country();
+
+  if (asClone.length) {
+    const { clone: cl, original: o } = asClone[0];
+    const oName = `${o.brand} ${o.name}`;
+    box.innerHTML = `
+      <div class="block clone">
+        <h4>🔁 هاوبۆن (کڵۆن / دوپ)</h4>
+        <p><b dir="auto">${esc(cl.brand + " " + cl.name)}</b> <span class="hint">(${esc(cl.country)})</span> هاوبۆنی ئەم بۆنە ئەسڵییەیە:</p>
+        <div class="orig">
+          <div class="thumb" id="origImg">❖</div>
+          <div>
+            <div class="orig-name" dir="auto">${esc(o.name)}</div>
+            <div class="brand" dir="auto">${esc(o.brand)}</div>
+            <div class="brand">وڵات: ${esc(o.country)}</div>
+          </div>
+        </div>
+        <div class="links">
+          <a href="${esc(tr(priceLink(oName, c)))}" target="_blank" rel="noopener"><b>نرخی ئەسڵییەکە لە ${esc(c.name)}</b><small>فرۆشگاکان و نرخی ئێستا</small></a>
+          <a href="${esc(tr(fragLink(oName)))}" target="_blank" rel="noopener"><b>ئەسڵییەکە لە فراگرانتیکا</b><small>نۆتەکان و بەراورد</small></a>
+        </div>
+        <button type="button" class="ghost wide" id="openOrig">وردەکاری بۆنە ئەسڵییەکە</button>
+        <p class="hint">ئەمە ڕای بەکارهێنەرانی بۆنە، نەک ڕاگەیاندنی فەرمیی کۆمپانیاکان. هاوبۆن نزیکە لە ئەسڵییەکە، بەڵام وەک یەک نییە.</p>
+      </div>`;
+    $("openOrig").onclick = () => goSearch(oName);
+    liveImage(oName).then(url => {
+      const el = $("origImg");
+      if (url && el && current === p) { el.style.backgroundImage = `url("${url.replace(/"/g, "%22")}")`; el.textContent = ""; }
+    });
+  } else if (asOrig.length) {
+    box.innerHTML = `
+      <div class="block clone">
+        <h4>💰 هاوبۆنە هەرزانەکانی ئەم بۆنە</h4>
+        <p class="hint" style="margin-top:0">بەپێی ڕای بەکارهێنەرانی بۆن، ئەم بۆنانە نزیکن لەم بۆنە:</p>
+        ${asOrig.map((x, i) => `
+          <div class="clone-row">
+            <div><b dir="auto">${esc(x.clone.brand + " " + x.clone.name)}</b><div class="brand">${esc(x.clone.country)}</div></div>
+            <button type="button" class="ghost" data-ci="${i}">بینین</button>
+          </div>`).join("")}
+      </div>`;
+    box.querySelectorAll("[data-ci]").forEach(b => b.onclick = () => {
+      const x = asOrig[+b.dataset.ci].clone; goSearch(`${x.brand} ${x.name}`);
+    });
+  } else {
+    box.innerHTML = `<p class="hint" style="margin:10px 4px 0">ئەم بۆنە لە لیستی هاوبۆنەکاندا نییە. بۆ زانینی ئەوەی هاوبۆنی چ بۆنێکە، دوگمەی «هاوشێوە و کۆپی» لە خوارەوە بەکاربهێنە.</p>`;
+  }
+}
+
 // ================= پیشاندانی وردەکاری =================
 function showDetail(p, scroll = true) {
   current = p;
@@ -411,9 +512,7 @@ function showDetail(p, scroll = true) {
   const label = [p.brand, p.name].filter(Boolean).join(" ");
   const qName = p.brand && !p.name.toLowerCase().includes(p.brand.toLowerCase()) ? label : p.name;
 
-  const priceUrl = c.code === "IQ"
-    ? `https://www.google.com/search?gl=iq&hl=ar&q=${enc(qName + " عطر سعر العراق")}`
-    : `https://www.google.com/search?tbm=shop&gl=${c.gl}&hl=${c.hl}&q=${enc(qName + " perfume")}`;
+  const priceUrl = priceLink(qName, c);
 
   const links = [
     ["فراگرانتیکا", "نۆتەکان، وەرز و دەنگدان", `https://www.google.com/search?q=${enc(qName + " site:fragrantica.com")}`],
@@ -439,6 +538,8 @@ function showDetail(p, scroll = true) {
           ${p.code ? `<div class="brand">بارکۆد: <span class="ltr">${esc(p.code)}</span></div>` : ""}
         </div>
       </div>
+
+      <div id="cloneBox"></div>
 
       ${p.wiki ? `
       <div class="block">
@@ -519,6 +620,7 @@ function showDetail(p, scroll = true) {
   }
 
   if (c.code === "IQ") setupRate();
+  renderClone(p);
   if (scroll) $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -724,6 +826,7 @@ $("autoTr").addEventListener("change", () => {
 });
 $("country").addEventListener("change", () => { try { localStorage.setItem("bonnas_country", $("country").value); } catch (e) {} });
 renderRecent();
+clonesP = getJSON("clones.json?ts=" + Date.now()).catch(() => ({ pairs: [] }));
 $("ver").textContent = "وەشان " + APP_VERSION;
 
 if ("serviceWorker" in navigator) {

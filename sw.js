@@ -1,6 +1,6 @@
 // بۆنناس - service worker
 // تەنها فایلەکانی خودی ئەپ هەڵدەگرێت؛ گەڕانی ئینتەرنێت هەمیشە ڕاستەوخۆ دەبێت.
-const CACHE = "bonnas-v9";
+const CACHE = "bonnas-v10";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
