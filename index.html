@@ -238,7 +238,7 @@ const GS1 = [
 ];
 
 const OBF = "https://world.openbeautyfacts.org";
-const APP_VERSION = "2.5";
+const APP_VERSION = "2.6";
 const QR_SRCS = ["https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js", "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"];
 async function ensureQr() {
   if (typeof Html5Qrcode !== "undefined") return;
@@ -496,23 +496,23 @@ function showDetail(p, scroll = true) {
     </div>`;
 
   // وەسفەکە خۆکارانە بە کوردی پیشان بدە؛ دوگمەکە نێوان کوردی و ئینگلیزی دەگۆڕێت
-  const tr = $("trBtn");
-  if (tr) {
+  const trBtn = $("trBtn");
+  if (trBtn) {
     let showingKu = false;
     const toKu = async () => {
-      tr.disabled = true; tr.textContent = "وەردەگێڕدرێت...";
+      trBtn.disabled = true; trBtn.textContent = "وەردەگێڕدرێت...";
       try {
         if (!p.wiki.ku) p.wiki.ku = await translateToKurdish(p.wiki.text);
         if (current !== p) return;
         $("wikiText").textContent = p.wiki.ku;
-        showingKu = true; tr.textContent = "دەقی ئینگلیزی";
+        showingKu = true; trBtn.textContent = "دەقی ئینگلیزی";
       } catch (e) {
-        tr.textContent = "وەرگێڕان ئێستا بەردەست نییە";
+        trBtn.textContent = "وەرگێڕان ئێستا بەردەست نییە";
       }
-      tr.disabled = false;
+      trBtn.disabled = false;
     };
-    tr.onclick = () => {
-      if (showingKu) { $("wikiText").textContent = p.wiki.text; showingKu = false; tr.textContent = "وەرگێڕان بۆ کوردی"; }
+    trBtn.onclick = () => {
+      if (showingKu) { $("wikiText").textContent = p.wiki.text; showingKu = false; trBtn.textContent = "وەرگێڕان بۆ کوردی"; }
       else toKu();
     };
     toKu();
